@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>oh-my-logo 视频字幕生成器</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎬 oh-my-logo 视频字幕生成器</h1>
+            <p>将中日韩文本渲染为像素风格 ASCII 艺术字幕</p>
+        </header>
+
+        <main>
+            <!-- 文件上传区域 -->
+            <section class="upload-section" id="uploadSection">
+                <h2>📁 上传 SRT 文件</h2>
+                <div class="upload-area" id="uploadArea">
+                    <div class="upload-content">
+                        <div class="upload-icon">📄</div>
+                        <p>拖拽 SRT 文件到这里，或点击选择文件</p>
+                        <input type="file" id="fileInput" accept=".srt" hidden>
+                        <button class="btn btn-primary">
+                            选择文件
+                        </button>
+                    </div>
+                </div>
+                <div class="file-info" id="fileInfo" style="display: none;">
+                    <h3>文件信息</h3>
+                    <div id="fileDetails"></div>
+                </div>
+            </section>
+
+            <!-- SRT 分析结果 -->
+            <section class="analysis-section" id="analysisSection" style="display: none;">
+                <h2>📊 SRT 文件分析</h2>
+                <div class="analysis-grid">
+                    <div class="analysis-card">
+                        <h3>基本统计</h3>
+                        <div id="basicStats"></div>
+                    </div>
+                    <div class="analysis-card">
+                        <h3>重叠分析</h3>
+                        <div id="overlapAnalysis"></div>
+                    </div>
+                    <div class="analysis-card">
+                        <h3>推荐模式</h3>
+                        <div id="modeRecommendation"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 配置区域 -->
+            <section class="config-section" id="configSection" style="display: none;">
+                <h2>⚙️ 配置参数</h2>
+
+                <div class="config-grid">
+                    <!-- 视频设置 -->
+                    <div class="config-group">
+                        <h3>视频设置</h3>
+                        <div class="form-group">
+                            <label for="aspectRatio">纵横比</label>
+                            <select id="aspectRatio">
+                                <option value="9:16">9:16 (竖屏)</option>
+                                <option value="16:9">16:9 (横屏)</option>
+                                <option value="auto">自动检测</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="resolution">分辨率</label>
+                            <select id="resolution">
+                                <option value="1080x1920">1080x1920 (竖屏高清)</option>
+                                <option value="720x1280">720x1280 (竖屏标清)</option>
+                                <option value="1920x1080">1920x1080 (横屏高清)</option>
+                                <option value="1280x720">1280x720 (横屏标清)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="backgroundType">背景类型</label>
+                            <select id="backgroundType">
+                                <option value="transparent">透明背景</option>
+                                <option value="green_screen">绿幕背景</option>
+                                <option value="custom">自定义颜色</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- 字幕设置 -->
+                    <div class="config-group">
+                        <h3>字幕设置</h3>
+                        <div class="form-group">
+                            <label for="fontName">字体</label>
+                            <select id="fontName">
+                                <option value="7px">35px (精细字体)</option>
+                                <option value="9px">45px (粗壮字体)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="palette">色板</label>
+                            <select id="palette">
+                                <option value="grad-blue">grad-blue (蓝色渐变)</option>
+                                <option value="sunset">sunset (日落)</option>
+                                <option value="dawn">dawn (黎明)</option>
+                                <option value="nebula">nebula (星云)</option>
+                                <option value="ocean">ocean (海洋)</option>
+                                <option value="fire">fire (火焰)</option>
+                                <option value="forest">forest (森林)</option>
+                                <option value="gold">gold (金色)</option>
+                                <option value="purple">purple (紫色)</option>
+                                <option value="mint">mint (薄荷)</option>
+                                <option value="coral">coral (珊瑚)</option>
+                                <option value="matrix">matrix (矩阵)</option>
+                                <option value="mono">mono (单色)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="style">样式</label>
+                            <select id="style">
+                                <option value="block">block (3D块状)</option>
+                                <option value="shade">shade (阴影)</option>
+                                <option value="simpleBlock">simpleBlock (简单块)</option>
+                                <option value="none">none (无样式)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="pixelWidth">像素宽度</label>
+                            <select id="pixelWidth">
+                                <option value="h">h (半角)</option>
+                                <option value="f">f (全角)</option>
+                                <option value="hf">hf (半全角混合)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="fontSize">字体缩放</label>
+                            <select id="fontSize">
+                                <option value="1">1x (标准大小)</option>
+                                <option value="2">2x (2倍大小)</option>
+                                <option value="3">3x (3倍大小)</option>
+                                <option value="4" selected>4x (4倍大小)</option>
+                                <option value="5">5x (5倍大小)</option>
+                                <option value="6">6x (6倍大小)</option>
+                                <option value="8">8x (8倍大小)</option>
+                                <option value="10">10x (10倍大小)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- 显示模式 -->
+                    <div class="config-group">
+                        <h3>显示模式</h3>
+                        <div class="mode-selector">
+                            <input type="radio" id="smartMode" name="mode" value="smart" checked>
+                            <label for="smartMode" class="mode-label">
+                                <strong>智能位置模式</strong>
+                                <small>平衡同步性和可读性，适合大多数场景</small>
+                            </label>
+
+                            <input type="radio" id="strictMode" name="mode" value="strict">
+                            <label for="strictMode" class="mode-label">
+                                <strong>严格无重叠模式</strong>
+                                <small>确保完整阅读，可能延迟显示</small>
+                            </label>
+
+                            <input type="radio" id="fastMode" name="mode" value="fast">
+                            <label for="fastMode" class="mode-label">
+                                <strong>快节奏模式</strong>
+                                <small>保持时间同步，适合快语速内容</small>
+                            </label>
+
+                            <input type="radio" id="compactMode" name="mode" value="compact">
+                            <label for="compactMode" class="mode-label">
+                                <strong>压缩优化模式</strong>
+                                <small>智能调整显示时间，适合密集对话</small>
+                            </label>
+
+                            <input type="radio" id="queueMode" name="mode" value="queue">
+                            <label for="queueMode" class="mode-label">
+                                <strong>队列模式</strong>
+                                <small>依次显示，可能严重延迟但信息完整</small>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 预览区域 -->
+            <section class="preview-section" id="previewSection" style="display: none;">
+                <h2>👀 字体预览</h2>
+                <div class="preview-grid" id="previewGrid">
+                    <!-- 预览内容将通过 JavaScript 动态生成 -->
+                </div>
+            </section>
+
+            <!-- 生成控制 -->
+            <section class="generate-section" id="generateSection" style="display: none;">
+                <h2>🎬 生成字幕视频</h2>
+                <div class="generate-controls">
+                    <button class="btn btn-large btn-success" id="generateBtn">
+                        生成字幕视频
+                    </button>
+                    <div class="progress-container" id="progressContainer" style="display: none;">
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="progressFill"></div>
+                        </div>
+                        <div class="progress-text" id="progressText">处理中...</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 结果区域 -->
+            <section class="result-section" id="resultSection" style="display: none;">
+                <h2>✅ 生成完成</h2>
+                <div class="result-content">
+                    <div class="result-info" id="resultInfo"></div>
+                    <div class="download-area">
+                        <a href="#" class="btn btn-large btn-primary" id="downloadBtn" download>
+                            📥 下载字幕视频
+                        </a>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            <p>© 2024 oh-my-logo 视频字幕生成器 | 基于 <a href="https://github.com/Antonoko/oh-my-logo-CJK">oh-my-logo-CJK</a></p>
+        </footer>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
